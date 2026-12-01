@@ -21,4 +21,4 @@ const careLogSchema = new mongoose.Schema(
   }
 )
 
-export default mongoose.model('careLog', careLogSchema, 'careLogs')
+export default mongoose.model('careLog', careLogSchema, 'CareLogs')
