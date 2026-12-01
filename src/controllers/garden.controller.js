@@ -1,5 +1,6 @@
 import mongoose from 'mongoose'
 import Garden from '../models/garden.model.js'
+import { isValidGarden } from '../utils/gardenValidation.js'
 
 const isValidId = id => mongoose.isObjectIdOrHexString(id)
 
@@ -22,6 +23,11 @@ export async function listGardens (req, res, next) {
 export async function createGarden (req, res, next) {
   try {
     const { name, type, city } = req.body ?? {}
+    if (!isValidGarden({ name, type, city })) {
+      return res.status(400).json({
+        error: "Invalid garden: name is required and type must be 'indoor' or 'outdoor'"
+      })
+    }
     const garden = await Garden.create({ name, type, city })
     res.status(201).json(garden)
   } catch (err) {
