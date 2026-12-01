@@ -1,11 +1,10 @@
-
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest'
 import request from 'supertest'
 import mongoose from 'mongoose'
 import dotenv from 'dotenv'
 
-import app from '../../src/app.js'
-import Species from '../../src/models/species.model.js'
+import app from '../src/app.js'
+import Species from '../src/models/species.model.js'
 
 dotenv.config()
 
