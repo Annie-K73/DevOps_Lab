@@ -1,17 +1,16 @@
-import { MongoClient } from 'mongodb'
+
+import mongoose from 'mongoose'
 import dotenv from 'dotenv'
 
 dotenv.config()
 
-const client = new MongoClient(process.env.MONGO_URI)
-let db
+export async function connectToDb() {
+  await mongoose.connect(process.env.MONGO_URI)
 
-export async function connectToDb () {
-  await client.connect()
-  db = client.db()
-  console.log('Connected to MongoDB:', db.databaseName)
+  console.log(
+    'Connected to MongoDB :',
+    mongoose.connection.name
+  )
 }
 
-export function getDb () {
-  return db
-}
+export default mongoose
