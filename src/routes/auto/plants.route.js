@@ -5,6 +5,8 @@ let plants = [
   { id: 1, name: 'Camellia', color: '#FFAAAA' },
   { id: 2, name: 'Dahlia', color: '#FFAA00' }
 ]
+// Monotonic counter: IDs are never reused, even after a DELETE
+let nextId = 3
 
 // GET ALL plants
 router.get('/', (req, res) => res.status(200).json(plants))
@@ -23,7 +25,7 @@ router.post('/', (req, res) => {
   if (!name || !color) {
     return res.status(400).json({ error: 'Missing required fields' })
   }
-  const newPlant = { id: plants.length + 1, name, color }
+  const newPlant = { id: nextId++, name, color }
   plants.push(newPlant)
   res.status(201).json(newPlant)
 })
@@ -35,7 +37,8 @@ router.put('/:id', (req, res) => {
   if (index === -1) {
     return res.status(404).json({ error: 'Plant not found' })
   }
-  plants[index] = { ...plants[index], ...req.body }
+  // The ID cannot be changed through the body
+  plants[index] = { ...plants[index], ...req.body, id: plants[index].id }
   res.json(plants[index])
 })
 

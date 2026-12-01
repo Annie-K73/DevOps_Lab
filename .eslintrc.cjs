@@ -9,7 +9,8 @@ module.exports = {
     'standard'
   ],
   parserOptions: {
-    ecmaVersion: 12,
+    // 2022 is needed for top-level await (used by the auto-mount in app.js)
+    ecmaVersion: 2022,
     sourceType: 'module',
   },
   rules: {

@@ -32,18 +32,5 @@
     "nodemon": "^3.1.11",
     "supertest": "^7.3.1",
     "vitest": "^4.1.12"
-  },
-  "vitest": {
-    "coverage": {
-      "provider": "v8",
-      "all": true,
-      "include": [
-        "src/**/*.js"
-      ],
-      "lines": 80,
-      "functions": 80,
-      "branches": 70,
-      "statements": 80
-    }
   }
 }

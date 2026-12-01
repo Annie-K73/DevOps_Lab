@@ -64,4 +64,29 @@ describe('Gardens API', () => {
     const res = await request(app).delete('/api/gardens/9999')
     expect(res.status).toBe(404)
   })
+
+  it('POST /api/gardens returns 400 if type is invalid', async () => {
+    const res = await request(app)
+      .post('/api/gardens')
+      .send({ name: 'Roof', type: 'garage' })
+    expect(res.status).toBe(400)
+  })
+
+  it('never reuses an ID after a DELETE', async () => {
+    const a = await request(app).post('/api/gardens').send({ name: 'A', type: 'indoor' })
+    const b = await request(app).post('/api/gardens').send({ name: 'B', type: 'indoor' })
+    await request(app).delete(`/api/gardens/${a.body.id}`)
+    const c = await request(app).post('/api/gardens').send({ name: 'C', type: 'indoor' })
+
+    expect(c.body.id).not.toBe(b.body.id)
+    const stillB = await request(app).get(`/api/gardens/${b.body.id}`)
+    expect(stillB.body.name).toBe('B')
+  })
+
+  it('PUT /api/gardens/:id cannot change the ID', async () => {
+    const res = await request(app).put('/api/gardens/2').send({ id: 999, name: 'Salon' })
+    expect(res.status).toBe(200)
+    expect(res.body.id).toBe(2)
+    expect(res.body.name).toBe('Salon')
+  })
 })
