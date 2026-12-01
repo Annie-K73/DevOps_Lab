@@ -2,7 +2,7 @@ import request from 'supertest'
 import app from '../src/app.js'
 import mongoose from 'mongoose'
 import Plant from '../src/models/plants.model.js'
-import { beforeAll, beforeEach, afterAll, describe, it, expect } from 'vitest'
+import { beforeAll, beforeEach, describe, it, expect } from 'vitest'
 
 const validPlant = {
   name: 'Tulip',
@@ -24,10 +24,6 @@ beforeAll(async () => {
 beforeEach(async () => {
   await Plant.deleteMany({})
   await seedCamellia() // becomes id 1
-})
-
-afterAll(async () => {
-  await mongoose.disconnect()
 })
 
 describe('Plants API', () => {
