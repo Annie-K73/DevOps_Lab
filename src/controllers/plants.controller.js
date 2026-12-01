@@ -1,11 +1,5 @@
 import Plant from '../models/plants.model.js'
 
-// Monotonic ID: max existing id + 1, so deleted ids are never reused.
-async function nextPlantId () {
-  const max = await Plant.findOne().sort({ id: -1 }).lean()
-  return max ? max.id + 1 : 1
-}
-
 // Map Mongoose validation errors to 400, pass anything else on.
 function handleError (err, res, next) {
   if (err.name === 'ValidationError' || err.name === 'CastError' || err.name === 'BadRequestError') {
@@ -38,15 +32,9 @@ export async function createPlant (req, res, next) {
     if (!name || !plantedAt || gridX === undefined || gridY === undefined) {
       return res.status(400).json({ error: 'name, plantedAt, gridX and gridY are required' })
     }
-    const created = await Plant.create({
-      id: await nextPlantId(),
-      name,
-      plantedAt,
-      gridX,
-      gridY,
-      createdAt: optional.createdAt ?? new Date(),
-      ...optional
-    })
+    // id is assigned by the model's pre('validate') hook
+    const { id: _ignored, ...rest } = optional
+    const created = await Plant.create({ name, plantedAt, gridX, gridY, ...rest })
     res.status(201).json(created)
   } catch (err) {
     handleError(err, res, next)
