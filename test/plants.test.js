@@ -1,11 +1,7 @@
 import request from 'supertest'
 import app from '../src/app.js'
 import Plant from '../src/models/plants.model.js'
-import { useTestDb } from './helpers/db.js'
 import { beforeEach, describe, it, expect } from 'vitest'
-
-// Throwaway in-memory MongoDB: same behaviour locally and in CI
-useTestDb()
 
 const validPlant = {
   name: 'Tulip',
