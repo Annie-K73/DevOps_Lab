@@ -1,18 +1,21 @@
-/**
- * App entrypoint.
- * We keep the HTTP listener separate from the Express app instance so
- * tests can import `app` without opening a real port.
- */
+
 import app from './app.js'
 import { connectToDb } from './db/mongo.js'
+import dotenv from 'dotenv'
+
+dotenv.config()
 
 const port = process.env.PORT || 3000
 
-async function start () {
+async function start() {
   await connectToDb()
+
   app.listen(port, () => {
     console.log(`API running at http://localhost:${port}`)
   })
 }
 
-start()
+start().catch(error => {
+  console.error('Unable to start server:', error)
+  process.exit(1)
+})
