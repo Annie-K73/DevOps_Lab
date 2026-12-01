@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import request from 'supertest'
 import mongoose from 'mongoose'
-import app from '../src/app.js'
-import { useTestDb } from './helpers/db.js'
+import app from '../../src/app.js'
+import { useTestDb } from '../helpers/db.js'
 
 useTestDb()
 
@@ -55,6 +55,42 @@ describe('Gardens API', () => {
   it('POST /api/gardens returns 400 if type is invalid', async () => {
     const res = await request(app).post('/api/gardens').send({ name: 'Roof', type: 'garage' })
     expect(res.status).toBe(400)
+    expect(res.body.error).toMatch(/Invalid garden/)
+  })
+
+  it('POST /api/gardens returns 400 if city is not a string', async () => {
+    const res = await request(app)
+      .post('/api/gardens')
+      .send({ name: 'Roof', type: 'outdoor', city: 75000 })
+    expect(res.status).toBe(400)
+  })
+
+  it('formats the city before saving (middleware on create)', async () => {
+    const created = await createGarden({ name: 'Roof', type: 'outdoor', city: '  saint-étienne ' })
+    expect(created.city).toBe('Saint-Étienne')
+
+    const res = await request(app).get(`/api/gardens/${created.id}`)
+    expect(res.body.city).toBe('Saint-Étienne')
+  })
+
+  it('formats the city before updating (middleware on update)', async () => {
+    const garden = await createGarden()
+    const res = await request(app).put(`/api/gardens/${garden.id}`).send({ city: 'LYON' })
+    expect(res.status).toBe(200)
+    expect(res.body.city).toBe('Lyon')
+  })
+
+  it('creates a garden and then returns it in the list', async () => {
+    const createRes = await request(app)
+      .post('/api/gardens')
+      .send({ name: 'Integration garden', type: 'indoor' })
+    expect(createRes.status).toBe(201)
+    expect(createRes.body).toHaveProperty('id')
+
+    const listRes = await request(app).get('/api/gardens')
+    expect(listRes.status).toBe(200)
+    expect(listRes.body).toHaveLength(1)
+    expect(listRes.body[0].name).toBe('Integration garden')
   })
 
   it('GET /api/gardens/:id returns the garden', async () => {
