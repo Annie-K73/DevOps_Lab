@@ -1,6 +1,5 @@
 import request from 'supertest'
 import app from '../src/app.js'
-import mongoose from 'mongoose'
 import Plant from '../src/models/plants.model.js'
 import { beforeAll, beforeEach, describe, it, expect } from 'vitest'
 
@@ -16,10 +15,6 @@ const validPlant = {
 async function seedCamellia () {
   return Plant.create({ ...validPlant, name: 'Camellia', gridX: 1 })
 }
-
-beforeAll(async () => {
-  await mongoose.connect(process.env.MONGO_URL ?? 'mongodb://127.0.0.1:27017/plants_test')
-})
 
 beforeEach(async () => {
   await Plant.deleteMany({})
