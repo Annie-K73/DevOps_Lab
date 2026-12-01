@@ -65,6 +65,21 @@ describe('Gardens API', () => {
     expect(res.status).toBe(400)
   })
 
+  it('formats the city before saving (middleware on create)', async () => {
+    const created = await createGarden({ name: 'Roof', type: 'outdoor', city: '  saint-étienne ' })
+    expect(created.city).toBe('Saint-Étienne')
+
+    const res = await request(app).get(`/api/gardens/${created.id}`)
+    expect(res.body.city).toBe('Saint-Étienne')
+  })
+
+  it('formats the city before updating (middleware on update)', async () => {
+    const garden = await createGarden()
+    const res = await request(app).put(`/api/gardens/${garden.id}`).send({ city: 'LYON' })
+    expect(res.status).toBe(200)
+    expect(res.body.city).toBe('Lyon')
+  })
+
   it('creates a garden and then returns it in the list', async () => {
     const createRes = await request(app)
       .post('/api/gardens')

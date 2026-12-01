@@ -1,4 +1,5 @@
 import mongoose from 'mongoose'
+import { formatCity } from '../utils/formatCity.js'
 
 const gardenSchema = new mongoose.Schema(
   {
@@ -19,5 +20,19 @@ const gardenSchema = new mongoose.Schema(
     }
   }
 )
+
+// Middleware : met la ville en forme avant chaque création (save)...
+gardenSchema.pre('save', function () {
+  if (this.isModified('city')) {
+    this.city = formatCity(this.city)
+  }
+})
+
+// ...et avant chaque modification (findByIdAndUpdate ne déclenche pas 'save')
+gardenSchema.pre('findOneAndUpdate', function () {
+  const update = this.getUpdate()
+  if (update?.city !== undefined) update.city = formatCity(update.city)
+  if (update?.$set?.city !== undefined) update.$set.city = formatCity(update.$set.city)
+})
 
 export default mongoose.model('Garden', gardenSchema, 'gardens')
