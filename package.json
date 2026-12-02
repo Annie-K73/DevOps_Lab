@@ -12,12 +12,15 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "eslint .",
-    "seed:species": "node scripts/seedSpecies.js"
+    "seed:species": "node scripts/seedSpecies.js",
+    "make-admin": "node scripts/makeAdmin.js"
   },
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "csv-parse": "^7.0.3",
     "dotenv": "^17.4.2",
     "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.3",
     "mongodb": "^7.0.0",
     "mongoose": "^9.13.1"
   },

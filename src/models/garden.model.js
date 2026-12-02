@@ -5,7 +5,8 @@ const gardenSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true },
     type: { type: String, required: true, enum: ['indoor', 'outdoor'] },
-    city: { type: String, default: null }
+    city: { type: String, default: null },
+    ownerId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true }
   },
   {
     timestamps: true,

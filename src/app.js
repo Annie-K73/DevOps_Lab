@@ -2,7 +2,7 @@
  * Express app configuration.
  * Responsibilities:
  *  - Base routes (/, /health)
- *  - IGGT API routes (/api/gardens, /api/species, /api/plants, /api/care-logs)
+ *  - IGGT API routes (/api/auth, /api/users, /api/gardens, /api/species, /api/plants, /api/care-logs)
  *  - Auto-mount all routers in src/routes/auto/*.route.js
  *  - Global error handler (consistent JSON for errors)
  */
@@ -13,6 +13,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { errorHandler } from './utils/errorHandler.js'
 
 // IGGT routes (Lab 5)
+import authRouter from './routes/auto/auth.route.js'
+import usersRouter from './routes/auto/users.route.js'
 import gardensRouter from './routes/auto/gardens.route.js'
 import speciesRouter from './routes/auto/species.route.js'
 import plantsRouter from './routes/auto/plants.route.js'
@@ -31,6 +33,8 @@ app.get('/', (_req, res) => res.json({ ok: true, message: 'Hello from CI/CD demo
 app.get('/health', (_req, res) => res.status(200).send('OK'))
 
 // IGGT API routes
+app.use('/api/auth', authRouter)
+app.use('/api/users', usersRouter)
 app.use('/api/gardens', gardensRouter)
 app.use('/api/species', speciesRouter)
 app.use('/api/plants', plantsRouter)
@@ -40,6 +44,8 @@ app.use('/api/care-logs', careLogsRouter)
 const autoDir = path.join(__dirname, 'routes', 'auto')
 
 const explicitlyMounted = new Set([
+  'auth.route.js',
+  'users.route.js',
   'gardens.route.js',
   'species.route.js',
   'plants.route.js',

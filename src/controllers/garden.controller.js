@@ -13,7 +13,7 @@ function handleError (err, res, next) {
 
 export async function listGardens (req, res, next) {
   try {
-    const gardens = await Garden.find()
+    const gardens = await Garden.find({ ownerId: req.user._id })
     res.status(200).json(gardens)
   } catch (err) {
     next(err)
@@ -28,7 +28,7 @@ export async function createGarden (req, res, next) {
         error: "Invalid garden: name is required and type must be 'indoor' or 'outdoor'"
       })
     }
-    const garden = await Garden.create({ name, type, city })
+    const garden = await Garden.create({ name, type, city, ownerId: req.user._id })
     res.status(201).json(garden)
   } catch (err) {
     handleError(err, res, next)
@@ -38,7 +38,7 @@ export async function createGarden (req, res, next) {
 export async function getGarden (req, res, next) {
   try {
     if (!isValidId(req.params.id)) return res.status(404).json({ error: 'Garden not found' })
-    const garden = await Garden.findById(req.params.id)
+    const garden = await Garden.findOne({ _id: req.params.id, ownerId: req.user._id })
     if (!garden) return res.status(404).json({ error: 'Garden not found' })
     res.json(garden)
   } catch (err) {
@@ -49,11 +49,12 @@ export async function getGarden (req, res, next) {
 export async function updateGarden (req, res, next) {
   try {
     if (!isValidId(req.params.id)) return res.status(404).json({ error: 'Garden not found' })
-    const { id, _id, ...updates } = req.body ?? {}
-    const garden = await Garden.findByIdAndUpdate(req.params.id, updates, {
-      returnDocument: 'after',
-      runValidators: true
-    })
+    const { id, _id, ownerId, ...updates } = req.body ?? {}
+    const garden = await Garden.findOneAndUpdate(
+      { _id: req.params.id, ownerId: req.user._id },
+      updates,
+      { returnDocument: 'after', runValidators: true }
+    )
     if (!garden) return res.status(404).json({ error: 'Garden not found' })
     res.json(garden)
   } catch (err) {
@@ -64,7 +65,7 @@ export async function updateGarden (req, res, next) {
 export async function deleteGarden (req, res, next) {
   try {
     if (!isValidId(req.params.id)) return res.status(404).json({ error: 'Garden not found' })
-    const garden = await Garden.findByIdAndDelete(req.params.id)
+    const garden = await Garden.findOneAndDelete({ _id: req.params.id, ownerId: req.user._id })
     if (!garden) return res.status(404).json({ error: 'Garden not found' })
     res.status(204).end()
   } catch (err) {

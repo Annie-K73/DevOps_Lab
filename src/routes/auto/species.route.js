@@ -8,6 +8,7 @@ import {
   deleteSpecies,
   searchSpecies
 } from '../../controllers/species.controller.js'
+import { requireAuth, requireAdmin } from '../../middleware/auth.js'
 
 const router = express.Router()
 
@@ -17,8 +18,8 @@ router.get('/', listSpecies)
 router.get('/search', searchSpecies)
 
 router.get('/:id', getSpeciesById)
-router.post('/', createSpecies)
-router.put('/:id', updateSpecies)
-router.delete('/:id', deleteSpecies)
+router.post('/', requireAuth, requireAdmin, createSpecies)
+router.put('/:id', requireAuth, requireAdmin, updateSpecies)
+router.delete('/:id', requireAuth, requireAdmin, deleteSpecies)
 
 export default router
