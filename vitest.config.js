@@ -16,7 +16,10 @@ export default defineConfig({
         lines: 80,
         functions: 80,
         branches: 70,
-        statements: 80
+        statements: 80,
+        fileParallelism: false, // un seul MongoMemoryServer à la fois
+        hookTimeout: 60000,
+        testTimeout: 15000
       }
     }
   }
