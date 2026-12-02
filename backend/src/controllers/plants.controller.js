@@ -2,6 +2,8 @@ import mongoose from 'mongoose'
 import Plant from '../models/plants.model.js'
 import Garden from '../models/garden.model.js'
 import Species from '../models/species.model.js'
+import CareLog from '../models/careLogs.model.js'
+import { myGardenIds } from '../utils/ownership.js'
 
 const editableFields = ['nickname', 'plantedAt', 'gridX', 'gridY', 'isPotted', 'growthStage', 'status', 'photoUrl']
 
@@ -10,10 +12,6 @@ function handleError (err, res, next) {
     return res.status(400).json({ error: err.message })
   }
   next(err)
-}
-
-function myGardenIds (user) {
-  return Garden.find({ ownerId: user._id }).distinct('_id')
 }
 
 async function findMyPlant (req) {
@@ -89,6 +87,7 @@ export async function deletePlant (req, res, next) {
   try {
     const plant = await findMyPlant(req)
     if (!plant) return res.status(404).json({ error: 'Plant not found' })
+    await CareLog.deleteMany({ plantId: plant.id })
     await plant.deleteOne()
     res.status(204).end()
   } catch (err) {

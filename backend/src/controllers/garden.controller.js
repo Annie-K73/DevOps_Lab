@@ -1,6 +1,7 @@
 import mongoose from 'mongoose'
 import Garden from '../models/garden.model.js'
 import Plant from '../models/plants.model.js'
+import CareLog from '../models/careLogs.model.js'
 import { isValidGarden } from '../utils/gardenValidation.js'
 
 const isValidId = id => mongoose.isObjectIdOrHexString(id)
@@ -68,6 +69,8 @@ export async function deleteGarden (req, res, next) {
     if (!isValidId(req.params.id)) return res.status(404).json({ error: 'Garden not found' })
     const garden = await Garden.findOneAndDelete({ _id: req.params.id, ownerId: req.user._id })
     if (!garden) return res.status(404).json({ error: 'Garden not found' })
+    const plantIds = await Plant.find({ gardenId: garden._id }).distinct('id')
+    await CareLog.deleteMany({ plantId: { $in: plantIds } })
     await Plant.deleteMany({ gardenId: garden._id })
     res.status(204).end()
   } catch (err) {

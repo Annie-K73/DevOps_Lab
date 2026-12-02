@@ -5,8 +5,11 @@ import {
   updateCareLog,
   deleteCareLog
 } from '../../controllers/careLogs.controller.js'
+import { requireAuth } from '../../middleware/auth.js'
 
 const router = express.Router()
+
+router.use(requireAuth)
 
 router.get('/', getCareLogs)
 router.post('/', createCareLog)
