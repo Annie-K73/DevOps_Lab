@@ -37,6 +37,33 @@ const speciesSchema = new mongoose.Schema(
     climateZones: {
       type: String,
       trim: true
+    },
+    waterEveryDays: {
+      type: Number,
+      min: 1
+    },
+    tempMinC: {
+      type: Number
+    },
+    tempMaxC: {
+      type: Number
+    },
+    soilPh: {
+      type: Number,
+      min: 0,
+      max: 14
+    },
+    spacingCm: {
+      type: Number,
+      min: 0
+    },
+    companions: {
+      type: [String],
+      default: []
+    },
+    incompatibles: {
+      type: [String],
+      default: []
     }
   },
   {

@@ -9,7 +9,14 @@ const allowedUpdateFields = [
   'plantType',
   'waterNeeds',
   'lightNeeds',
-  'climateZones'
+  'climateZones',
+  'waterEveryDays',
+  'tempMinC',
+  'tempMaxC',
+  'soilPh',
+  'spacingCm',
+  'companions',
+  'incompatibles'
 ]
 
 function isValidObjectBody (body) {
