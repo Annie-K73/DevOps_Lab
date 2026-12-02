@@ -11,7 +11,8 @@
     "dev": "nodemon src/index.js",
     "test": "vitest run",
     "test:watch": "vitest",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "seed:species": "node scripts/seedSpecies.js"
   },
   "dependencies": {
     "csv-parse": "^7.0.3",
