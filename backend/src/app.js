@@ -19,6 +19,7 @@ import gardensRouter from './routes/auto/gardens.route.js'
 import speciesRouter from './routes/auto/species.route.js'
 import plantsRouter from './routes/auto/plants.route.js'
 import careLogsRouter from './routes/auto/careLogs.route.js'
+import careTasksRouter from './routes/auto/careTasks.route.js'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -41,6 +42,7 @@ app.use('/api/gardens', gardensRouter)
 app.use('/api/species', speciesRouter)
 app.use('/api/plants', plantsRouter)
 app.use('/api/care-logs', careLogsRouter)
+app.use('/api/care-tasks', careTasksRouter)
 
 // Auto-mount additional routers, excluding explicitly mounted routers
 const autoDir = path.join(__dirname, 'routes', 'auto')
@@ -51,7 +53,8 @@ const explicitlyMounted = new Set([
   'gardens.route.js',
   'species.route.js',
   'plants.route.js',
-  'careLogs.route.js'
+  'careLogs.route.js',
+  'careTasks.route.js'
 ])
 
 if (fs.existsSync(autoDir)) {
