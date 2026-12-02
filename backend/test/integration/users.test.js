@@ -4,6 +4,7 @@ import jwt from 'jsonwebtoken'
 import app from '../../src/app.js'
 import User from '../../src/models/user.model.js'
 import Garden from '../../src/models/garden.model.js'
+import Plant from '../../src/models/plants.model.js'
 import { useTestDb } from '../helpers/db.js'
 import { createUser, authHeader } from '../helpers/auth.js'
 
@@ -18,7 +19,15 @@ beforeEach(async () => {
 })
 
 async function addGarden (name, t = token) {
-  await request(app).post('/api/gardens').set(authHeader(t)).send({ name, type: 'outdoor' })
+  const res = await request(app).post('/api/gardens').set(authHeader(t)).send({ name, type: 'outdoor' })
+  return res.body
+}
+
+async function addPlant (gardenId, t = token) {
+  await request(app)
+    .post('/api/plants')
+    .set(authHeader(t))
+    .send({ gardenId, nickname: 'Tomato', plantedAt: '2026-04-01', gridX: 1, gridY: 1 })
 }
 
 describe('requireAuth', () => {
@@ -128,6 +137,15 @@ describe('GET /api/users/me/export', () => {
     expect(res.body.gardens[0].name).toBe('Backyard')
   })
 
+  it('includes the plants of the user', async () => {
+    const garden = await addGarden('Backyard')
+    await addPlant(garden.id)
+
+    const res = await request(app).get('/api/users/me/export').set(authHeader(token))
+    expect(res.body.plants).toHaveLength(1)
+    expect(res.body.plants[0].nickname).toBe('Tomato')
+  })
+
   it('does not include the gardens of other users', async () => {
     const other = await createUser()
     await addGarden('Not mine', other.token)
@@ -145,6 +163,15 @@ describe('DELETE /api/users/me', () => {
     expect(res.status).toBe(204)
     expect(await User.countDocuments({ _id: user.id })).toBe(0)
     expect(await Garden.countDocuments({ ownerId: user.id })).toBe(0)
+  })
+
+  it('deletes the plants of the user but not those of other users', async () => {
+    const other = await createUser()
+    await addPlant((await addGarden('Mine')).id)
+    await addPlant((await addGarden('Theirs', other.token)).id, other.token)
+
+    await request(app).delete('/api/users/me').set(authHeader(token))
+    expect(await Plant.countDocuments()).toBe(1)
   })
 
   it('does not delete the gardens of other users', async () => {

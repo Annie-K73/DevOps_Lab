@@ -1,4 +1,5 @@
 import Garden from '../models/garden.model.js'
+import Plant from '../models/plants.model.js'
 
 export function getMe (req, res) {
   res.status(200).json(req.user)
@@ -24,7 +25,8 @@ export async function updateMe (req, res, next) {
 export async function exportMe (req, res, next) {
   try {
     const gardens = await Garden.find({ ownerId: req.user._id })
-    res.status(200).attachment('iggt-export.json').json({ user: req.user, gardens })
+    const plants = await Plant.find({ gardenId: { $in: gardens.map(g => g._id) } })
+    res.status(200).attachment('iggt-export.json').json({ user: req.user, gardens, plants })
   } catch (err) {
     next(err)
   }
@@ -32,6 +34,8 @@ export async function exportMe (req, res, next) {
 
 export async function deleteMe (req, res, next) {
   try {
+    const gardenIds = await Garden.find({ ownerId: req.user._id }).distinct('_id')
+    await Plant.deleteMany({ gardenId: { $in: gardenIds } })
     await Garden.deleteMany({ ownerId: req.user._id })
     await req.user.deleteOne()
     res.status(204).end()

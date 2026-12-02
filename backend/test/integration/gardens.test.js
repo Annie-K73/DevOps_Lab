@@ -155,6 +155,20 @@ describe('Gardens API', () => {
     expect(check.status).toBe(404)
   })
 
+  it('DELETE /api/gardens/:id also deletes the plants of the garden', async () => {
+    const garden = await createGarden()
+    const other = await createGarden({ name: 'Balcony', type: 'outdoor' })
+    const plant = { nickname: 'Tomato', plantedAt: '2026-04-01', gridX: 1, gridY: 1 }
+    await post('/api/plants').send({ ...plant, gardenId: garden.id })
+    await post('/api/plants').send({ ...plant, gardenId: other.id })
+
+    await del(`/api/gardens/${garden.id}`)
+
+    const plants = await get('/api/plants')
+    expect(plants.body).toHaveLength(1)
+    expect(plants.body[0].gardenId).toBe(other.id)
+  })
+
   it('DELETE /api/gardens/:id returns 404 if not found', async () => {
     const res = await del(`/api/gardens/${unknownId()}`)
     expect(res.status).toBe(404)

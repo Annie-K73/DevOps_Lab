@@ -237,6 +237,60 @@ describe('Species API', () => {
     })
   })
 
+  describe('Care information', () => {
+    const careInfo = {
+      waterEveryDays: 2,
+      tempMinC: 10,
+      tempMaxC: 30,
+      soilPh: 6.5,
+      spacingCm: 50,
+      companions: ['LAVENDER-1'],
+      incompatibles: ['FENNEL-1']
+    }
+
+    it('is empty by default', async () => {
+      const res = await request(app)
+        .get('/api/species/ABELIA-1')
+
+      expect(res.body.waterEveryDays).toBeUndefined()
+      expect(res.body.companions).toEqual([])
+      expect(res.body.incompatibles).toEqual([])
+    })
+
+    it('can be filled in by an admin', async () => {
+      const res = await request(app)
+        .put('/api/species/ABELIA-1').set(admin())
+        .send(careInfo)
+
+      expect(res.status).toBe(200)
+      expect(res.body).toMatchObject(careInfo)
+    })
+
+    it('rejects a soil pH outside 0-14', async () => {
+      const res = await request(app)
+        .put('/api/species/ABELIA-1').set(admin())
+        .send({ soilPh: 20 })
+
+      expect(res.status).toBe(400)
+    })
+
+    it('rejects watering less than every day', async () => {
+      const res = await request(app)
+        .put('/api/species/ABELIA-1').set(admin())
+        .send({ waterEveryDays: 0 })
+
+      expect(res.status).toBe(400)
+    })
+
+    it('rejects a negative spacing', async () => {
+      const res = await request(app)
+        .put('/api/species/ABELIA-1').set(admin())
+        .send({ spacingCm: -5 })
+
+      expect(res.status).toBe(400)
+    })
+  })
+
   describe('Permissions', () => {
     const newSpecies = { plantId: 'TEST-1', botanicalName: 'Testus plantus', commonName: 'Test plant' }
 
