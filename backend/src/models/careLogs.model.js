@@ -1,18 +1,23 @@
 import mongoose from 'mongoose'
 
-const allowedActions = ['arrosage', 'engrais', 'rempotage', 'taille']
+export const allowedActions = ['water', 'feed', 'cut', 'repot', 'treat', 'pick']
 const allowedKinds = ['care', 'observation']
 const allowedSources = ['user', 'sensor']
 
 const careLogSchema = new mongoose.Schema(
   {
     plantId: { type: Number, required: true, min: 1, validate: Number.isInteger },
-    kind: { type: String, enum: allowedKinds, required: true },
-    action: { type: String, enum: allowedActions, required: true },
-    heightCm: { type: Number, required: true, min: 0, validate: Number.isInteger },
+    kind: { type: String, enum: allowedKinds, default: 'care' },
+    action: {
+      type: String,
+      enum: allowedActions,
+      required: function () { return this.kind === 'care' }
+    },
+    heightCm: { type: Number, min: 0, validate: Number.isInteger },
     symptoms: { type: [String], default: [] },
+    notes: { type: String, trim: true, default: '' },
     photoUrl: { type: String, default: '' },
-    source: { type: String, enum: allowedSources, required: true },
+    source: { type: String, enum: allowedSources, default: 'user' },
     date: { type: Date, default: Date.now }
   },
   {
