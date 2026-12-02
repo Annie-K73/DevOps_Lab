@@ -17,12 +17,13 @@ It demonstrates a realistic workflow: **PLAN (Jira) → CODE (Git/VS Code) → B
 ## Quickstart
 
 ```bash
+cd backend
 npm ci
 npm run dev          # http://localhost:3000
 npm test -- --coverage
 ```
 
-Open `coverage/index.html` for a visual coverage report (locally).
+Open `backend/coverage/index.html` for a visual coverage report (locally).
 
 ---
 
@@ -78,14 +79,20 @@ A workflow is included at `.github/workflows/ci.yml` that runs on pushes and PRs
 ## Project layout
 
 ```
-src/
-  app.js          # Express app (auto-mount + global error handler)
-  index.js        # server entry (not used by tests)
-  routes/auto/    # students add *.route.js files here
-  utils/          # small testable helpers
-test/
-  *.test.js       # integration (HTTP) tests
-  unit/*.test.js  # pure unit tests
+backend/
+  src/
+    app.js          # Express app (auto-mount + global error handler)
+    index.js        # server entry (not used by tests)
+    controllers/    # logic of each route
+    models/         # Mongoose models
+    middleware/     # requireAuth / requireAdmin
+    routes/auto/    # *.route.js files
+    utils/          # small testable helpers
+  test/
+    integration/    # integration (HTTP) tests
+    unit/           # pure unit tests
+  scripts/          # seed:species, make-admin
+  data/             # waterwise-plants.csv
 ```
 
 ---
