@@ -5,6 +5,7 @@ import app from '../../src/app.js'
 import User from '../../src/models/user.model.js'
 import Garden from '../../src/models/garden.model.js'
 import Plant from '../../src/models/plants.model.js'
+import CareLog from '../../src/models/careLogs.model.js'
 import { useTestDb } from '../helpers/db.js'
 import { createUser, authHeader } from '../helpers/auth.js'
 
@@ -24,10 +25,15 @@ async function addGarden (name, t = token) {
 }
 
 async function addPlant (gardenId, t = token) {
-  await request(app)
+  const res = await request(app)
     .post('/api/plants')
     .set(authHeader(t))
     .send({ gardenId, nickname: 'Tomato', plantedAt: '2026-04-01', gridX: 1, gridY: 1 })
+  return res.body
+}
+
+async function addCareLog (plantId, t = token) {
+  await request(app).post('/api/care-logs').set(authHeader(t)).send({ plantId, action: 'water' })
 }
 
 describe('requireAuth', () => {
@@ -146,6 +152,15 @@ describe('GET /api/users/me/export', () => {
     expect(res.body.plants[0].nickname).toBe('Tomato')
   })
 
+  it('includes the care history of the user', async () => {
+    const plant = await addPlant((await addGarden('Backyard')).id)
+    await addCareLog(plant.id)
+
+    const res = await request(app).get('/api/users/me/export').set(authHeader(token))
+    expect(res.body.careLogs).toHaveLength(1)
+    expect(res.body.careLogs[0].action).toBe('water')
+  })
+
   it('does not include the gardens of other users', async () => {
     const other = await createUser()
     await addGarden('Not mine', other.token)
@@ -172,6 +187,16 @@ describe('DELETE /api/users/me', () => {
 
     await request(app).delete('/api/users/me').set(authHeader(token))
     expect(await Plant.countDocuments()).toBe(1)
+  })
+
+  it('deletes the care history of the user but not that of other users', async () => {
+    const other = await createUser()
+    await addCareLog((await addPlant((await addGarden('Mine')).id)).id)
+    const otherPlant = await addPlant((await addGarden('Theirs', other.token)).id, other.token)
+    await addCareLog(otherPlant.id, other.token)
+
+    await request(app).delete('/api/users/me').set(authHeader(token))
+    expect(await CareLog.countDocuments()).toBe(1)
   })
 
   it('does not delete the gardens of other users', async () => {
