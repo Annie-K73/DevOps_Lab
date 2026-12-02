@@ -3,8 +3,12 @@ import request from 'supertest'
 import app from '../src/app.js'
 import Species from '../src/models/species.model.js'
 import { useTestDb } from './helpers/db.js'
+import { createUser, authHeader } from './helpers/auth.js'
 
 useTestDb()
+
+let adminToken
+const admin = () => authHeader(adminToken)
 
 const testSpecies = [
   {
@@ -31,6 +35,9 @@ describe('Species API', () => {
   beforeEach(async () => {
     await Species.deleteMany({})
     await Species.insertMany(testSpecies)
+
+    const adminUser = await createUser({ role: 'admin' })
+    adminToken = adminUser.token
   })
 
   describe('Search', () => {
@@ -141,7 +148,7 @@ describe('Species API', () => {
 
     it('POST /api/species creates a species', async () => {
       const res = await request(app)
-        .post('/api/species')
+        .post('/api/species').set(admin())
         .send(newSpecies)
 
       expect(res.status).toBe(201)
@@ -151,11 +158,11 @@ describe('Species API', () => {
 
     it('POST /api/species returns 409 if the ID already exists', async () => {
       await request(app)
-        .post('/api/species')
+        .post('/api/species').set(admin())
         .send(newSpecies)
 
       const res = await request(app)
-        .post('/api/species')
+        .post('/api/species').set(admin())
         .send(newSpecies)
 
       expect(res.status).toBe(409)
@@ -163,7 +170,7 @@ describe('Species API', () => {
 
     it('POST /api/species returns 400 if required fields are missing', async () => {
       const res = await request(app)
-        .post('/api/species')
+        .post('/api/species').set(admin())
         .send({ plantId: 'TEST-2' })
 
       expect(res.status).toBe(400)
@@ -175,7 +182,7 @@ describe('Species API', () => {
 
     it('POST /api/species returns 400 if the body is an array', async () => {
       const res = await request(app)
-        .post('/api/species')
+        .post('/api/species').set(admin())
         .send([newSpecies])
 
       expect(res.status).toBe(400)
@@ -183,7 +190,7 @@ describe('Species API', () => {
 
     it('PUT /api/species/:id updates a species but keeps its ID', async () => {
       const res = await request(app)
-        .put('/api/species/ABELIA-1')
+        .put('/api/species/ABELIA-1').set(admin())
         .send({
           plantId: 'OTHER',
           commonName: 'Renamed plant'
@@ -196,7 +203,7 @@ describe('Species API', () => {
 
     it('PUT /api/species/:id returns 400 if the body is an array', async () => {
       const res = await request(app)
-        .put('/api/species/ABELIA-1')
+        .put('/api/species/ABELIA-1').set(admin())
         .send([1, 2])
 
       expect(res.status).toBe(400)
@@ -204,7 +211,7 @@ describe('Species API', () => {
 
     it('PUT /api/species/:id returns 404 if not found', async () => {
       const res = await request(app)
-        .put('/api/species/UNKNOWN')
+        .put('/api/species/UNKNOWN').set(admin())
         .send({ commonName: 'Unknown' })
 
       expect(res.status).toBe(404)
@@ -212,7 +219,7 @@ describe('Species API', () => {
 
     it('DELETE /api/species/:id deletes a species', async () => {
       const res = await request(app)
-        .delete('/api/species/ABELIA-1')
+        .delete('/api/species/ABELIA-1').set(admin())
 
       expect(res.status).toBe(204)
 
@@ -224,9 +231,44 @@ describe('Species API', () => {
 
     it('DELETE /api/species/:id returns 404 if not found', async () => {
       const res = await request(app)
-        .delete('/api/species/UNKNOWN')
+        .delete('/api/species/UNKNOWN').set(admin())
 
       expect(res.status).toBe(404)
+    })
+  })
+
+  describe('Permissions', () => {
+    const newSpecies = { plantId: 'TEST-1', botanicalName: 'Testus plantus', commonName: 'Test plant' }
+
+    it('lets a visitor read and search species without an account', async () => {
+      const list = await request(app).get('/api/species')
+      const search = await request(app).get('/api/species/search?q=lav')
+      expect(list.status).toBe(200)
+      expect(search.status).toBe(200)
+    })
+
+    it('returns 401 when creating a species without a token', async () => {
+      const res = await request(app).post('/api/species').send(newSpecies)
+      expect(res.status).toBe(401)
+    })
+
+    it('returns 403 when a gardener tries to create a species', async () => {
+      const { token } = await createUser()
+      const res = await request(app).post('/api/species').set(authHeader(token)).send(newSpecies)
+      expect(res.status).toBe(403)
+    })
+
+    it('returns 403 when a gardener tries to update or delete a species', async () => {
+      const { token } = await createUser()
+      const update = await request(app)
+        .put('/api/species/ABELIA-1')
+        .set(authHeader(token))
+        .send({ commonName: 'Hacked' })
+      const remove = await request(app).delete('/api/species/ABELIA-1').set(authHeader(token))
+
+      expect(update.status).toBe(403)
+      expect(remove.status).toBe(403)
+      expect((await Species.findOne({ plantId: 'ABELIA-1' })).commonName).toBe('Abelia')
     })
   })
 })
