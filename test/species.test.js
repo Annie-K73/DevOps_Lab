@@ -1,12 +1,10 @@
-
-import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach } from 'vitest'
 import request from 'supertest'
-import mongoose from 'mongoose'
-import dotenv from 'dotenv'
 import app from '../src/app.js'
 import Species from '../src/models/species.model.js'
+import { useTestDb } from './helpers/db.js'
 
-dotenv.config()
+useTestDb()
 
 const testSpecies = [
   {
@@ -30,21 +28,9 @@ const testSpecies = [
 ]
 
 describe('Species API', () => {
-  beforeAll(async () => {
-    if (!process.env.MONGO_URI) {
-      throw new Error('MONGO_URI is not defined')
-    }
-
-    await mongoose.connect(process.env.MONGO_URI)
-  })
-
   beforeEach(async () => {
     await Species.deleteMany({})
     await Species.insertMany(testSpecies)
-  })
-
-  afterAll(async () => {
-    await mongoose.disconnect()
   })
 
   describe('Search', () => {

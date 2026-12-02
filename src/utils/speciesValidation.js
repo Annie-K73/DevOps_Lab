@@ -1,5 +1,4 @@
-
-export function isValidSpecies(data) {
+export function isValidSpecies (data) {
   if (!data || typeof data !== 'object') {
     return false
   }

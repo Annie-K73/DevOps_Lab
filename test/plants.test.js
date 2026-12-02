@@ -2,6 +2,9 @@ import request from 'supertest'
 import app from '../src/app.js'
 import Plant from '../src/models/plants.model.js'
 import { beforeEach, describe, it, expect } from 'vitest'
+import { useTestDb } from './helpers/db.js'
+
+useTestDb()
 
 const validPlant = {
   name: 'Tulip',

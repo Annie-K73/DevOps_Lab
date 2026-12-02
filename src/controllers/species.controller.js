@@ -1,4 +1,3 @@
-
 import Species from '../models/species.model.js'
 
 const requiredFields = ['plantId', 'botanicalName', 'commonName']
@@ -13,13 +12,13 @@ const allowedUpdateFields = [
   'climateZones'
 ]
 
-function isValidObjectBody(body) {
+function isValidObjectBody (body) {
   return body !== null &&
     typeof body === 'object' &&
     !Array.isArray(body)
 }
 
-function handleSpeciesError(error, res, next) {
+function handleSpeciesError (error, res, next) {
   if (error.code === 11000) {
     return res.status(409).json({
       success: false,
@@ -38,7 +37,7 @@ function handleSpeciesError(error, res, next) {
   return next(error)
 }
 
-export async function listSpecies(req, res, next) {
+export async function listSpecies (req, res, next) {
   try {
     const species = await Species.find().lean()
 
@@ -48,7 +47,7 @@ export async function listSpecies(req, res, next) {
   }
 }
 
-export async function getSpeciesById(req, res, next) {
+export async function getSpeciesById (req, res, next) {
   try {
     const species = await Species.findOne({
       plantId: req.params.id
@@ -67,7 +66,7 @@ export async function getSpeciesById(req, res, next) {
   }
 }
 
-export async function createSpecies(req, res, next) {
+export async function createSpecies (req, res, next) {
   if (!isValidObjectBody(req.body)) {
     return res.status(400).json({
       success: false,
@@ -97,7 +96,7 @@ export async function createSpecies(req, res, next) {
   }
 }
 
-export async function updateSpecies(req, res, next) {
+export async function updateSpecies (req, res, next) {
   if (!isValidObjectBody(req.body)) {
     return res.status(400).json({
       success: false,
@@ -133,7 +132,7 @@ export async function updateSpecies(req, res, next) {
   }
 }
 
-export async function deleteSpecies(req, res, next) {
+export async function deleteSpecies (req, res, next) {
   try {
     const deleted = await Species.findOneAndDelete({
       plantId: req.params.id
@@ -152,7 +151,7 @@ export async function deleteSpecies(req, res, next) {
   }
 }
 
-export async function searchSpecies(req, res, next) {
+export async function searchSpecies (req, res, next) {
   try {
     const { q, limit = 20 } = req.query
 

@@ -1,4 +1,3 @@
-
 import { describe, it, expect } from 'vitest'
 
 import { isValidSpecies } from '../../src/utils/speciesValidation.js'
