@@ -6,8 +6,11 @@ import {
   updatePlant,
   deletePlant
 } from '../../controllers/plants.controller.js'
+import { requireAuth } from '../../middleware/auth.js'
 
 const router = express.Router()
+
+router.use(requireAuth)
 
 router.get('/', listPlants)
 router.get('/:id', getPlant)
