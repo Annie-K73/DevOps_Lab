@@ -1,9 +1,13 @@
 /**
- * Integration test for GET /health.
+ * Integration tests for /api/care-logs.
  */
+
 import request from 'supertest'
 import app from '../src/app.js'
 import { describe, it, expect } from 'vitest'
+import { useTestDb } from './helpers/db.js'
+
+useTestDb()
 
 const validBody = {
   plantId: 3,
@@ -24,9 +28,12 @@ const createLog = async (overrides = {}) => {
 
 describe('GET /api/care-logs', () => {
   it('returns 200 and the plant history', async () => {
+    await createLog({ plantId: 3 })
+    await createLog({ plantId: 5 })
+
     const res = await request(app).get('/api/care-logs?plantId=3')
     expect(res.status).toBe(200)
-    expect(Array.isArray(res.body)).toBe(true)
+    expect(res.body.length).toBe(1)
     expect(res.body.every(l => l.plantId === 3)).toBe(true)
   })
 
@@ -37,10 +44,13 @@ describe('GET /api/care-logs', () => {
   })
 
   it('returns 200 and all logs when plantId is not provided', async () => {
+    await createLog({ plantId: 1 })
+    await createLog({ plantId: 2 })
+
     const res = await request(app).get('/api/care-logs')
     expect(res.status).toBe(200)
     expect(Array.isArray(res.body)).toBe(true)
-    expect(res.body.length).toBeGreaterThanOrEqual(2)
+    expect(res.body.length).toBe(2)
   })
 })
 
@@ -72,7 +82,7 @@ describe('POST /api/care-logs', () => {
   it('returns 400 if action is unknown', async () => {
     const res = await request(app)
       .post('/api/care-logs')
-      .send(createLog({ action: 'danse' }))
+      .send({ ...validBody, action: 'danse' })
     expect(res.status).toBe(400)
   })
 
@@ -105,6 +115,14 @@ describe('PUT /api/care-logs/:id', () => {
       .send({ action: 'engrais', heightCm: 50 })
     expect(res.status).toBe(200)
     expect(res.body).toMatchObject({ id: log.id, action: 'engrais', heightCm: 50 })
+  })
+
+  it('returns 400 if the update is invalid', async () => {
+    const log = await createLog()
+    const res = await request(app)
+      .put(`/api/care-logs/${log.id}`)
+      .send({ action: 'danse' })
+    expect(res.status).toBe(400)
   })
 
   it('returns 404 if the log does not exist', async () => {
