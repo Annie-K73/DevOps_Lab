@@ -9,6 +9,12 @@ describe('Base routes', () => {
     expect(res.body.ok).toBe(true)
   })
 
+  it('GET /api returns the greeting used by the frontend', async () => {
+    const res = await request(app).get('/api')
+    expect(res.status).toBe(200)
+    expect(res.body.message).toBeTruthy()
+  })
+
   it('GET /health returns OK', async () => {
     const res = await request(app).get('/health')
     expect(res.status).toBe(200)

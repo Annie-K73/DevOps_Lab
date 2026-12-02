@@ -29,7 +29,9 @@ const app = express()
 app.use(express.json())
 
 // Simple root + health endpoints
-app.get('/', (_req, res) => res.json({ ok: true, message: 'Hello from CI/CD demo 👋' }))
+const hello = (_req, res) => res.json({ ok: true, message: 'Hello from CI/CD demo 👋' })
+app.get('/', hello)
+app.get('/api', hello) // used by the frontend (Vite proxy /api -> :3000)
 app.get('/health', (_req, res) => res.status(200).send('OK'))
 
 // IGGT API routes
