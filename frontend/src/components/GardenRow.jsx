@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import PropTypes from 'prop-types'
+import { Link } from 'react-router-dom'
 import GardenForm from './GardenForm.jsx'
 
 const TYPE_LABELS = { outdoor: 'Extérieur', indoor: 'Intérieur' }
@@ -29,7 +30,7 @@ function GardenRow ({ garden, onUpdate, onDelete }) {
   return (
     <li>
       <span>
-        <strong>{garden.name}</strong> · {TYPE_LABELS[garden.type]}
+        <strong><Link to={`/gardens/${garden.id}`}>{garden.name}</Link></strong> · {TYPE_LABELS[garden.type]}
         {garden.city && ` · ${garden.city}`}
       </span>
       <span className='actions'>

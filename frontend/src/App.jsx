@@ -6,6 +6,7 @@ import RequireAuth from './components/RequireAuth.jsx'
 import HomePage from './pages/HomePage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import GardensPage from './pages/GardensPage.jsx'
+import GardenPage from './pages/GardenPage.jsx'
 
 function App () {
   const [user, setUser] = useState(getUser())
@@ -33,6 +34,7 @@ function App () {
             element={user ? <Navigate to='/gardens' replace /> : <LoginPage onLogin={setUser} />}
           />
           <Route path='/gardens' element={<RequireAuth user={user}><GardensPage /></RequireAuth>} />
+          <Route path='/gardens/:gardenId' element={<RequireAuth user={user}><GardenPage /></RequireAuth>} />
           <Route path='*' element={<Navigate to='/' replace />} />
         </Routes>
       </main>
