@@ -69,6 +69,11 @@ describe('POST /api/care-logs', () => {
     expect(log.source).toBe('user')
   })
 
+  it('ignores the fields the client is not allowed to set', async () => {
+    const log = await createLog({ createdAt: '2000-01-01' })
+    expect(log.createdAt).not.toContain('2000')
+  })
+
   it('returns 400 if a care action has no action', async () => {
     const res = await post('/api/care-logs').send({ plantId: plant.id })
     expect(res.status).toBe(400)

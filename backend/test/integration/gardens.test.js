@@ -245,4 +245,15 @@ describe('Gardens API: authentication and ownership', () => {
     expect(res.status).toBe(200)
     expect(res.body.ownerId).toBe(garden.ownerId)
   })
+
+  it('cannot give a garden to someone else with $set', async () => {
+    const other = await createUser()
+    const garden = await createGarden()
+
+    const res = await put(`/api/gardens/${garden.id}`).send({ $set: { ownerId: other.user.id } })
+    expect(res.body.ownerId).toBe(garden.ownerId)
+
+    const list = await get('/api/gardens', other.token)
+    expect(list.body).toEqual([])
+  })
 })

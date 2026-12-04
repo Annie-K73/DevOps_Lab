@@ -50,7 +50,8 @@ export const createCareLog = async (req, res, next) => {
       return res.status(404).json({ error: 'Plant not found' })
     }
 
-    const { source, ...data } = body
+    const data = { plantId: body.plantId }
+    for (const field of editableFields) data[field] = body[field]
     const log = await CareLog.create(data)
     return res.status(201).json(log)
   } catch (err) {

@@ -6,9 +6,10 @@ import CareTask from '../models/careTask.model.js'
 import { isValidGarden } from '../utils/gardenValidation.js'
 
 const isValidId = id => mongoose.isObjectIdOrHexString(id)
+const editableFields = ['name', 'type', 'city']
 
 function handleError (err, res, next) {
-  if (err.name === 'ValidationError') {
+  if (err.name === 'ValidationError' || err.name === 'CastError') {
     return res.status(400).json({ error: err.message })
   }
   next(err)
@@ -52,7 +53,11 @@ export async function getGarden (req, res, next) {
 export async function updateGarden (req, res, next) {
   try {
     if (!isValidId(req.params.id)) return res.status(404).json({ error: 'Garden not found' })
-    const { id, _id, ownerId, ...updates } = req.body ?? {}
+    // liste blanche : empêche de passer ownerId, y compris via $set
+    const updates = {}
+    for (const field of editableFields) {
+      if (req.body?.[field] !== undefined) updates[field] = req.body[field]
+    }
     const garden = await Garden.findOneAndUpdate(
       { _id: req.params.id, ownerId: req.user._id },
       updates,
