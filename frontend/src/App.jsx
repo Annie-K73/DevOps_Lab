@@ -5,6 +5,7 @@ import Header from './components/Header.jsx'
 import RequireAuth from './components/RequireAuth.jsx'
 import HomePage from './pages/HomePage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
+import DashboardPage from './pages/DashboardPage.jsx'
 import GardensPage from './pages/GardensPage.jsx'
 import GardenPage from './pages/GardenPage.jsx'
 
@@ -31,8 +32,9 @@ function App () {
           <Route path='/' element={<HomePage user={user} />} />
           <Route
             path='/login'
-            element={user ? <Navigate to='/gardens' replace /> : <LoginPage onLogin={setUser} />}
+            element={user ? <Navigate to='/dashboard' replace /> : <LoginPage onLogin={setUser} />}
           />
+          <Route path='/dashboard' element={<RequireAuth user={user}><DashboardPage /></RequireAuth>} />
           <Route path='/gardens' element={<RequireAuth user={user}><GardensPage /></RequireAuth>} />
           <Route path='/gardens/:gardenId' element={<RequireAuth user={user}><GardenPage /></RequireAuth>} />
           <Route path='*' element={<Navigate to='/' replace />} />

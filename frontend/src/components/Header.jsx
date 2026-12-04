@@ -6,6 +6,7 @@ function Header ({ user, onLogout }) {
     <header className='header'>
       <nav>
         <Link to='/'>IGGT</Link>
+        {user && <Link to='/dashboard'>Tableau de bord</Link>}
         {user && <Link to='/gardens'>Jardins</Link>}
       </nav>
       {user
