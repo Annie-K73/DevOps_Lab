@@ -1,3 +1,4 @@
+import PropTypes from 'prop-types'
 import { Link } from 'react-router-dom'
 
 function Header ({ user, onLogout }) {
@@ -12,6 +13,11 @@ function Header ({ user, onLogout }) {
         : <Link to='/login'>Connexion</Link>}
     </header>
   )
+}
+
+Header.propTypes = {
+  user: PropTypes.shape({ name: PropTypes.string.isRequired }),
+  onLogout: PropTypes.func.isRequired
 }
 
 export default Header

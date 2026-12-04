@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import PropTypes from 'prop-types'
 import { Link } from 'react-router-dom'
 import { api } from '../api.js'
 
@@ -20,6 +21,10 @@ function HomePage ({ user }) {
       <p className='muted'>API : {message}</p>
     </>
   )
+}
+
+HomePage.propTypes = {
+  user: PropTypes.shape({ name: PropTypes.string.isRequired })
 }
 
 export default HomePage
