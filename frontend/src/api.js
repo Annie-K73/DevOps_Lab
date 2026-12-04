@@ -1,6 +1,7 @@
 // Small helper around fetch: stores the JWT and sends it on every request.
 const TOKEN_KEY = 'token'
 const USER_KEY = 'user'
+export const SESSION_EXPIRED = 'session-expired'
 
 export function getToken () {
   return localStorage.getItem(TOKEN_KEY)
@@ -34,10 +35,19 @@ export async function api (path, { method = 'GET', body } = {}) {
     body: body ? JSON.stringify(body) : undefined
   })
 
-  // Expired or invalid token: forget it so the user logs in again
-  if (res.status === 401 && token) logout()
+  // Expired or invalid token: forget it and tell the app, so the user logs in again
+  if (res.status === 401 && token) {
+    logout()
+    window.dispatchEvent(new Event(SESSION_EXPIRED))
+  }
 
-  const data = res.status === 204 ? null : await res.json()
-  if (!res.ok) throw new Error(data?.error || `Error ${res.status}`)
+  // The body may be empty or not JSON (204, server down...)
+  const data = await res.json().catch(() => null)
+  if (!res.ok) throw new Error(errorMessage(data) || `Erreur ${res.status}`)
   return data
+}
+
+// The backend sends either { error: 'text' } or { error: true, message: 'text' }
+function errorMessage (data) {
+  return typeof data?.error === 'string' ? data.error : data?.message
 }
