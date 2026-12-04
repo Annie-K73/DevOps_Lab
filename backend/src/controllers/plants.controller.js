@@ -17,8 +17,10 @@ function handleError (err, res, next) {
 }
 
 async function findMyPlant (req) {
+  const id = Number(req.params.id)
+  if (!Number.isInteger(id)) return null
   return Plant.findOne({
-    id: Number(req.params.id),
+    id,
     gardenId: { $in: await myGardenIds(req.user) }
   })
 }

@@ -114,6 +114,11 @@ describe('POST /api/auth/login', () => {
     expect(res.body.error).toBe('Invalid email or password')
   })
 
+  it('returns 400 if the password is not a string', async () => {
+    const res = await request(app).post('/api/auth/login').send({ email: newUser.email, password: { a: 1 } })
+    expect(res.status).toBe(400)
+  })
+
   it('returns 400 if the password is missing', async () => {
     const res = await request(app).post('/api/auth/login').send({ email: newUser.email })
     expect(res.status).toBe(400)

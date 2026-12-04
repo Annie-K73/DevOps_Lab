@@ -28,7 +28,7 @@ export async function register (req, res, next) {
 export async function login (req, res, next) {
   try {
     const { email, password } = req.body ?? {}
-    if (!email || !password) {
+    if (!email || typeof password !== 'string' || !password) {
       return res.status(400).json({ error: 'email and password are required' })
     }
 

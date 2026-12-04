@@ -4,6 +4,8 @@
  */
 export function errorHandler (err, _req, res, _next) {
   const status = err?.status ?? 500
-  const message = err?.message ?? 'Internal Server Error'
+  // Erreur imprévue (sans status) : le détail reste dans les logs du serveur
+  if (!err?.status) console.error(err)
+  const message = (err?.status && err.message) || 'Internal Server Error'
   res.status(status).json({ error: true, message })
 }

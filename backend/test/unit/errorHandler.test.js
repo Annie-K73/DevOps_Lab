@@ -22,6 +22,13 @@ describe('errorHandler', () => {
     expect(res.body).toEqual({ error: true, message: 'Internal Server Error' })
   })
 
+  it('hides the message of an unexpected error', () => {
+    const res = makeRes()
+    errorHandler(new Error('E11000 duplicate key'), {}, res, () => {})
+    expect(res.statusCode).toBe(500)
+    expect(res.body).toEqual({ error: true, message: 'Internal Server Error' })
+  })
+
   it('uses provided status and message', () => {
     const res = makeRes()
     errorHandler({ status: 418, message: 'teapot' }, {}, res, () => {})

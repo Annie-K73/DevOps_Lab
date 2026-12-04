@@ -151,6 +151,11 @@ describe('GET /api/plants/:id', () => {
     expect(res.status).toBe(404)
   })
 
+  it('returns 404 if the id is not a number', async () => {
+    expect((await get('/api/plants/abc')).status).toBe(404)
+    expect((await del('/api/plants/abc')).status).toBe(404)
+  })
+
   it("returns 404 for another user's plant", async () => {
     const other = await createUser()
     const plant = await createPlant()
