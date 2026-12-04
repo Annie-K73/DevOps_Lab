@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import mongoose from 'mongoose'
 import { parse } from 'csv-parse/sync'
 import Species from '../src/models/species.model.js'
+import { waterEveryDays } from '../src/utils/waterNeeds.js'
 
 const csvPath = fileURLToPath(new URL('../data/waterwise-plants.csv', import.meta.url))
 const reset = process.argv.includes('--reset')
@@ -20,6 +21,7 @@ function toSpecies (row) {
     commonName: row['Common Name'] || botanicalName,
     plantType: row['Plant Type'],
     waterNeeds: row['Water Needs'],
+    waterEveryDays: waterEveryDays(row['Water Needs']),
     lightNeeds: row['Light Needs'],
     climateZones: row['Climate Zones']
   }
@@ -57,6 +59,16 @@ async function main () {
         filter: { plantId: s.plantId },
         update: { $setOnInsert: s },
         upsert: true
+      }
+    }))
+  )
+
+  // Complète la fréquence d'arrosage des plantes importées avant son ajout
+  await Species.bulkWrite(
+    species.filter(s => s.waterEveryDays).map(s => ({
+      updateOne: {
+        filter: { plantId: s.plantId, waterEveryDays: null },
+        update: { $set: { waterEveryDays: s.waterEveryDays } }
       }
     }))
   )
