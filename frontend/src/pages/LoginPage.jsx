@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { api, saveSession } from './api.js'
+import { api, saveSession } from '../api.js'
 
 // Login / sign-up form. Calls onLogin(user) once the token is saved.
-function Login ({ onLogin }) {
+function LoginPage ({ onLogin }) {
   const [mode, setMode] = useState('login')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -31,7 +31,7 @@ function Login ({ onLogin }) {
       <input type='email' placeholder='Email' value={email} onChange={e => setEmail(e.target.value)} required />
       <input type='password' placeholder='Mot de passe (8+ caractères)' value={password} onChange={e => setPassword(e.target.value)} required />
       <button type='submit'>{mode === 'login' ? 'Se connecter' : "S'inscrire"}</button>
-      {error && <p style={{ color: 'red' }}>{error}</p>}
+      {error && <p className='error'>{error}</p>}
       <button type='button' onClick={() => setMode(mode === 'login' ? 'register' : 'login')}>
         {mode === 'login' ? 'Pas de compte ? Inscription' : 'Déjà un compte ? Connexion'}
       </button>
@@ -39,4 +39,4 @@ function Login ({ onLogin }) {
   )
 }
 
-export default Login
+export default LoginPage
