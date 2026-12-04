@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import PropTypes from 'prop-types'
 import { api, saveSession } from '../api.js'
 
 // Login / sign-up form. Calls onLogin(user) once the token is saved.
@@ -37,6 +38,10 @@ function LoginPage ({ onLogin }) {
       </button>
     </form>
   )
+}
+
+LoginPage.propTypes = {
+  onLogin: PropTypes.func.isRequired
 }
 
 export default LoginPage

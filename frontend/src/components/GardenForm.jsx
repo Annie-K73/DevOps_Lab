@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { api } from '../api.js'
+import PropTypes from 'prop-types'
 
-// Controlled form: creates a garden, then calls onCreated(garden)
-function GardenForm ({ onCreated }) {
+// Controlled form: onCreate(data) saves the new garden
+function GardenForm ({ onCreate }) {
   const [name, setName] = useState('')
   const [type, setType] = useState('outdoor')
   const [city, setCity] = useState('')
@@ -14,10 +14,9 @@ function GardenForm ({ onCreated }) {
     setError('')
     setSending(true) // the disabled button prevents a double creation
     try {
-      const garden = await api('/api/gardens', { method: 'POST', body: { name, type, city } })
+      await onCreate({ name, type, city })
       setName('')
       setCity('')
-      onCreated(garden)
     } catch (err) {
       setError(err.message)
     } finally {
@@ -37,6 +36,10 @@ function GardenForm ({ onCreated }) {
       {error && <p className='error'>{error}</p>}
     </form>
   )
+}
+
+GardenForm.propTypes = {
+  onCreate: PropTypes.func.isRequired
 }
 
 export default GardenForm
