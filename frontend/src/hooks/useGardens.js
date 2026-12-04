@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api.js'
 
-// All the garden data logic (load, create, delete) in one place
+// All the garden data logic (load, create, update, delete) in one place
 function useGardens () {
   const [gardens, setGardens] = useState([])
   const [loading, setLoading] = useState(true)
@@ -20,6 +20,11 @@ function useGardens () {
     setGardens(prev => [...prev, garden])
   }
 
+  async function updateGarden (id, data) {
+    const garden = await api(`/api/gardens/${id}`, { method: 'PUT', body: data })
+    setGardens(prev => prev.map(g => (g.id === id ? garden : g)))
+  }
+
   async function deleteGarden (id) {
     setError('')
     try {
@@ -30,7 +35,7 @@ function useGardens () {
     }
   }
 
-  return { gardens, loading, error, createGarden, deleteGarden }
+  return { gardens, loading, error, createGarden, updateGarden, deleteGarden }
 }
 
 export default useGardens
